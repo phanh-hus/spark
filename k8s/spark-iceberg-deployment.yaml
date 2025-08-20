@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-iceberg
+  labels:
+    app: spark-iceberg
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-iceberg
+  template:
+    metadata:
+      labels:
+        app: spark-iceberg
+    spec:
+      containers:
+        - name: spark-iceberg
+          image: phuonganh191/spark-iceberg
+          env:
+            - name: AWS_ACCESS_KEY_ID
+              value: "admin"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "password"
+            - name: AWS_REGION
+              value: "us-east-1"
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "2"
+          volumeMounts:
+            - name: notebooks-volume
+              mountPath: /home/iceberg/notebooks/my_notebooks
+            - name: datas-volume
+              mountPath: /home/iceberg/source_data
+            - name: spark-conf-volume
+              mountPath: /opt/spark/conf
+      volumes:
+        - name: notebooks-volume
+          hostPath:
+            path: /run/desktop/mnt/host/d/pipeline-data/notebooks
+            type: DirectoryOrCreate
+        - name: datas-volume
+          hostPath:
+            path: /run/desktop/mnt/host/d/pipeline-data/source_data    
+            type: DirectoryOrCreate
+        - name: spark-conf-volume
+          hostPath:
+            path: /run/desktop/mnt/host/d/pipeline-data/config
+            type: DirectoryOrCreate
